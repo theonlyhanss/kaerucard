@@ -1,0 +1,29 @@
+{
+  "name": "kaerucard",
+  "version": "1.3.0",
+  "description": "Beautiful music card generator for Discord bots",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "assets"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepare": "npm run clean && npm run build",
+    "test": "npm run build && node --test",
+    "example": "npm run build && node example/basic.js"
+  },
+  "keywords": ["kaerucard", "music-card", "discord", "canvas"],
+  "author": "hanmetaforce",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.100"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.28",
+    "typescript": "^5.4.2"
+  }
+}
