@@ -4,6 +4,8 @@ exports.buildDisplay = buildDisplay;
 exports.getFrameKey = getFrameKey;
 const constants_1 = require("./constants");
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
+/** Lines that are only music-note glyphs (♪ ♫ ♬ ♩) are instrumental breaks, not text. */
+const MUSIC_ONLY = /^[\s\u2669\u266A\u266B\u266C]*$/;
 /**
  * Turns raw lyrics + playback state into what gets drawn.
  * "• • •" appears for: instrumental tracks, empty timed lines, the intro before the first line,
@@ -11,9 +13,14 @@ const clamp01 = (n) => Math.max(0, Math.min(1, n));
  */
 function buildDisplay(lyrics, opts = {}) {
     const T = constants_1.LYRICS.timing;
-    const entries = lyrics.map((l) => typeof l === "string"
-        ? { time: null, text: l.trim() }
-        : { time: Number.isFinite(l.time) ? l.time : null, text: (l.text ?? "").trim() });
+    const entries = lyrics.map((l) => {
+        const raw = typeof l === "string" ? l.trim() : (l.text ?? "").trim();
+        const text = MUSIC_ONLY.test(raw) ? "" : raw;
+        return {
+            time: typeof l === "string" ? null : (Number.isFinite(l.time) ? l.time : null),
+            text,
+        };
+    });
     if (opts.instrumental || !entries.some((e) => e.text))
         return { items: [{ kind: "dots" }], active: 0 };
     // One item per entry; consecutive empty entries collapse into a single dots item.

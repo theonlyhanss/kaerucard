@@ -55,3 +55,23 @@ test("plain string lyrics ignore position", () => {
     assert.strictEqual(d.active, 0);
     assert.deepStrictEqual(kinds(d), ["line", "line", "line"]);
 });
+
+test("music-note-only lines (♪ ♫) become dots, not text", () => {
+    const L = [
+        { time: 0,     text: "first line" },
+        { time: 5000,  text: "♪" },
+        { time: 9000,  text: "♪♪♪" },
+        { time: 13000, text: "second line" },
+    ];
+    const d = buildDisplay(L, { position: 6000 });
+    // position 6000 -> active is the ♪ at 5000, which should be a dots item
+    assert.strictEqual(d.items[d.active].kind, "dots");
+    // ♪ and ♪♪♪ collapse into one dots item; next item is the second line
+    assert.strictEqual(d.items[d.active + 1].kind, "line");
+    assert.strictEqual(d.items[d.active + 1].text, "second line");
+
+    // Mixed text with ♪ stays as text (not stripped)
+    const mixed = buildDisplay([{ time: 0, text: "la la ♪" }], {});
+    assert.strictEqual(mixed.items[0].kind, "line");
+    assert.strictEqual(mixed.items[0].text, "la la ♪");
+});
