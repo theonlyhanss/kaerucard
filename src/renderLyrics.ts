@@ -27,10 +27,8 @@ interface Paint { color: string; alpha: number; blur: number }
 function paintFor(d: number): Paint {
     if (d === 0) return { color: "#ffffff", alpha: 1, blur: 0 };
     const a = Math.abs(d);
-    // Upcoming lines (d > 0): show 2 lines clearly; preceding lines stay subtle.
-    if (d === 1) return { color: "#ffffff", alpha: 0.75, blur: 1.5 };
-    if (d === 2) return { color: "#ffffff", alpha: 0.50, blur: 3.0 };
-    return { color: "#ffffff", alpha: Math.max(0.14, 0.35 - 0.07 * (a - 3)), blur: Math.min(9, 4.5 + 1.5 * a) };
+    // All non-active lines: blur is the primary differentiator, alpha stays high.
+    return { color: "#ffffff", alpha: Math.max(0.3, 0.9 - 0.15 * (a - 1)), blur: Math.min(10, 2 + 2 * a) };
 }
 
 function drawBackground(ctx: SKRSContext2D, accent: RGB): void {
@@ -113,17 +111,20 @@ function drawHeader(ctx: SKRSContext2D, image: Image | null, title: string, subt
 
 /** The "• • •" indicator. With progress, the dots light up one by one. */
 function drawDots(lc: SKRSContext2D, top: number, boxH: number, size: number, paint: Paint, progress?: number): void {
-    const r = size * 0.22;
-    const step = r * 3.3;
+    lc.filter = "none";
+    const r = size * 0.26;
+    const step = r * 3.6;
     const cy = top + boxH / 2;
+    const startX = L.pad + L.body.sideInset + r;
     lc.fillStyle = paint.color;
     for (let j = 0; j < 3; j++) {
         const fill = progress === undefined ? 1 : clamp01(progress * 3 - j);
         lc.globalAlpha = progress === undefined ? paint.alpha : paint.alpha * (0.3 + 0.7 * fill);
         lc.beginPath();
-        lc.arc(L.pad + L.body.sideInset + r + j * step, cy, r * (0.85 + 0.15 * fill), 0, Math.PI * 2);
+        lc.arc(startX + j * step, cy, r * (0.85 + 0.15 * fill), 0, Math.PI * 2);
         lc.fill();
     }
+    lc.globalAlpha = 1;
 }
 
 function drawLyrics(ctx: SKRSContext2D, items: DisplayItem[], active: number, scale: number): void {
