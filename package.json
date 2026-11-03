@@ -9,9 +9,9 @@
     "assets"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build:tsc": "tsc -p tsconfig.json",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "prepare": "npm run clean && npm run build",
+    "build": "npm run clean && npm run build:tsc",
     "test": "npm run build && node --test",
     "example": "npm run build && node example/basic.js"
   },
